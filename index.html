@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>tensionchief</title>
+  <link rel="icon" type="image/png" href="tensionchiefpicture.png" />
+
+  <style>
+    @font-face {
+      font-family: "LeftyButWroteOnRightHand";
+      src: url("leftybutwroteonrighthand.ttf") format("truetype");
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      height: 100%;
+      background-color: #0b0b0d;
+      color: #f2f2f5;
+      font-family: "LeftyButWroteOnRightHand", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      touch-action: manipulation;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(24px, 5vw, 48px) clamp(18px, 5vw, 32px);
+      overflow-x: hidden;
+    }
+
+    main {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .logo {
+      width: clamp(84px, 18vw, 112px);
+      height: clamp(84px, 18vw, 112px);
+      object-fit: contain;
+      display: block;
+      margin-bottom: 18px;
+    }
+
+    .title {
+      font-size: clamp(1.85rem, 5vw, 2.35rem);
+      font-weight: normal;
+      line-height: 1.15;
+      color: #f4f4f6;
+      letter-spacing: 0.01em;
+    }
+
+    .desc {
+      margin-top: 14px;
+      max-width: min(380px, 100%);
+      font-size: clamp(0.95rem, 2.5vw, 1.05rem);
+      line-height: 1.7;
+      color: #8c8c98;
+    }
+
+    .socials {
+      margin-top: 12px;
+      padding: 14px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px 20px;
+    }
+
+    .socials a {
+      color: #e4e4ea;
+      font-size: clamp(0.96rem, 2.4vw, 1.05rem);
+      text-decoration: none;
+      text-underline-offset: 5px;
+      transition: color 150ms ease;
+    }
+
+    .socials a:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    .time {
+      margin-top: 8px;
+      font-size: clamp(0.88rem, 2.2vw, 0.95rem);
+      color: #6f6f7b;
+    }
+
+    #lily-tree {
+      position: fixed;
+      right: clamp(6px, 2.4vw, 36px);
+      bottom: 0;
+      width: 330px;
+      height: 484px;
+      pointer-events: none;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      z-index: 1;
+    }
+
+    .lily-canvas {
+      position: fixed;
+      pointer-events: none;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      z-index: 3;
+      will-change: transform, opacity;
+    }
+
+    #lily-lines {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      pointer-events: none;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      z-index: 4;
+    }
+
+    @media (max-width: 1024px) {
+      #lily-tree {
+        width: 270px;
+        height: 396px;
+        right: 10px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      #lily-tree {
+        width: 190px;
+        height: 278px;
+        right: 2px;
+        opacity: 0.9;
+      }
+
+      .socials {
+        padding: 12px 14px;
+        gap: 12px 16px;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <canvas id="lily-tree"></canvas>
+  <canvas id="lily-lines"></canvas>
+
+  <main>
+    <img
+      src="tensionchiefpicture.png"
+      alt="tensionchief logo"
+      class="logo"
+    />
+
+    <h1 class="title">tensionchief</h1>
+
+    <p class="desc">
+      i'm MD tawhidul islam fahim, a <span id="age">16</span>-year-old student learning something new every day.
+    </p>
+
+    <nav class="socials" aria-label="Social links">
+      <a href="https://instagram.com/fahimfelloff" target="_blank" rel="noopener noreferrer">instagram</a>
+      <a href="https://github.com/tensionchief" target="_blank" rel="noopener noreferrer">github</a>
+      <a href="https://x.com/tensionchief" target="_blank" rel="noopener noreferrer">X</a>
+      <a href="https://discord.com/users/123456789" target="_blank" rel="noopener noreferrer">discord</a>
+      <a href="mailto:tensionchief@tuta.io">email</a>
+    </nav>
+
+    <p class="time">(it's <span id="local-time">--:--</span> for me)</p>
+  </main>
+
+  <script>
+    (function () {
+      var ageEl = document.getElementById("age");
+      if (ageEl) {
+        var today = new Date();
+        var birthYear = 2009;
+        var birthMonth = 12;
+        var birthDay = 28;
+        var age = today.getFullYear() - birthYear;
+        var currentMonth = today.getMonth() + 1;
+        if (currentMonth < birthMonth || (currentMonth === birthMonth && today.getDate() < birthDay)) {
+          age -= 1;
+        }
+        ageEl.textContent = String(age);
+      }
+
+      var timeEl = document.getElementById("local-time");
+      if (timeEl) {
+        function updateTime() {
+          try {
+            timeEl.textContent = new Intl.DateTimeFormat("en-US", {
+              timeZone: "Asia/Dhaka",
+              hour: "numeric",
+              minute: "2-digit",
+              hour12: true
+            }).format(new Date());
+          } catch (e) {}
+        }
+        updateTime();
+        setInterval(updateTime, 1000);
+      }
+
+      function rand(min, max) {
+        return min + Math.random() * (max - min);
+      }
+
+      function randInt(min, max) {
+        return Math.floor(rand(min, max + 1));
+      }
+
+      function hslToRgb(h, s, l) {
+        h = ((h % 360) + 360) % 360 / 360;
+        s = Math.max(0, Math.min(1, s / 100));
+        l = Math.max(0, Math.min(1, l / 100));
+        if (s === 0) {
+          var v = Math.round(l * 255);
+          return [v, v, v];
+        }
+        function hue2rgb(p, q, t) {
+          if (t < 0) t += 1;
+          if (t > 1) t -= 1;
+          if (t < 1 / 6) return p + (q - p) * 6 * t;
+          if (t < 1 / 2) return q;
+          if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+          return p;
+        }
+        var q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+        var p = 2 * l - q;
+        return [
+          Math.round(hue2rgb(p, q, h + 1 / 3) * 255),
+          Math.round(hue2rgb(p, q, h) * 255),
+          Math.round(hue2rgb(p, q, h - 1 / 3) * 255)
+        ];
+      }
+
+      function mixRgb(a, b, t) {
+        t = Math.max(0, Math.min(1, t));
+        return [
+          Math.round(a[0] + (b[0] - a[0]) * t),
+          Math.round(a[1] + (b[1] - a[1]) * t),
+          Math.round(a[2] + (b[2] - a[2]) * t)
+        ];
+      }
+
+      function shadeRgb(rgb, factor) {
+        return [
+          Math.max(0, Math.min(255, Math.round(rgb[0] * factor))),
+          Math.max(0, Math.min(255, Math.round(rgb[1] * factor))),
+          Math.max(0, Math.min(255, Math.round(rgb[2] * factor)))
+        ];
+      }
+
+      function rgbCss(rgb) {
+        return "rgb(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + ")";
+      }
+
+      var bayer4 = [
+        [0, 8, 2, 10],
+        [12, 4, 14, 6],
+        [3, 11, 1, 9],
+        [15, 7, 13, 5]
+      ];
+
+      function ditherMix(c1, c2, t, ix, iy) {
+        var threshold = (bayer4[iy & 3][ix & 3] + 0.5) / 16;
+        var steps = 4;
+        var scaled = Math.max(0, Math.min(1, t)) * steps;
+        var base = Math.floor(scaled);
+        var frac = scaled - base;
+        var q = (base + (frac > threshold ? 1 : 0)) / steps;
+        return mixRgb(c1, c2, q);
+      }
+
+      function randomPalette() {
+        var midHue = rand(0, 360);
+        var dir = Math.random() < 0.5 ? 1 : -1;
+        var throatHue = midHue - dir * rand(40, 115);
+        var tipHue = midHue + dir * rand(38, 105);
+        var accentHue = midHue + dir * rand(120, 190);
+        var stemHue = rand(105, 165);
+        var sat = rand(76, 98);
+
+        return {
+          stemDark: hslToRgb(stemHue, rand(26, 40), rand(16, 22)),
+          stemMid: hslToRgb(stemHue, rand(32, 46), rand(28, 36)),
+          stemLight: hslToRgb(stemHue, rand(36, 52), rand(44, 54)),
+          throat: hslToRgb(throatHue, rand(75, 96), rand(58, 70)),
+          throatDeep: hslToRgb(throatHue, rand(70, 92), rand(28, 38)),
+          mid: hslToRgb(midHue, sat, rand(50, 62)),
+          midDark: hslToRgb(midHue, sat, rand(24, 34)),
+          tip: hslToRgb(tipHue, rand(82, 100), rand(46, 58)),
+          tipGlow: hslToRgb(tipHue, rand(85, 100), rand(74, 86)),
+          freckle: hslToRgb(midHue, rand(65, 90), rand(14, 22)),
+          stamen: hslToRgb(midHue + dir * 18, rand(78, 96), rand(66, 76)),
+          antherDark: hslToRgb(accentHue, rand(75, 95), rand(48, 58)),
+          antherBright: hslToRgb(accentHue, rand(90, 100), rand(78, 90))
+        };
+      }
+
+      function makePixelBuffer(width, height) {
+        var pixels = new Map();
+
+        function put(x, y, rgb, order, depth, stage) {
+          var ix = Math.round(x);
+          var iy = Math.round(y);
+          if (ix < 0 || ix >= width || iy < 0 || iy >= height) return;
+          var key = ix + "," + iy;
+          var prev = pixels.get(key);
+          if (!prev || depth >= prev.depth) {
+            pixels.set(key, {
+              x: ix,
+              y: iy,
+              rgb: rgb,
+              color: rgbCss(rgb),
+              order: order,
+              depth: depth,
+              stage: stage || 0
+            });
+          }
+        }
+
+        function createProjector(cx, cy, yaw, pitch, scale3D) {
+          var cosY = Math.cos(yaw);
+          var sinY = Math.sin(yaw);
+          var cosP = Math.cos(pitch);
+          var sinP = Math.sin(pitch);
+          return function (vx, vy, vz) {
+            var sx = vx * scale3D;
+            var sy = vy * scale3D;
+            var sz = vz * scale3D;
+            var rx = sx * cosY - sz * sinY;
+            var rz = sx * sinY + sz * cosY;
+            var ry = sy * cosP - rz * sinP;
+            var rz2 = sy * sinP + rz * cosP;
+            var persp = 140 / (140 - rz2);
+            return {
+              x: cx + rx * persp,
+              y: cy + ry * persp,
+              z: rz2
+            };
+          };
+        }
+
+        function drawCurve3D(project3D, p0, p1, p2, steps, radiusFn, shadeFn, orderBase, orderSpan, zBias, stageFn) {
+          var prev = null;
+          for (var i = 0; i <= steps; i++) {
+            var t = i / steps;
+            var mt = 1 - t;
+            var vx = mt * mt * p0.x + 2 * mt * t * p1.x + t * t * p2.x;
+            var vy = mt * mt * p0.y + 2 * mt * t * p1.y + t * t * p2.y;
+            var vz = mt * mt * p0.z + 2 * mt * t * p1.z + t * t * p2.z;
+
+            var proj = project3D(vx, vy, vz);
+            var dx = 2 * mt * (p1.x - p0.x) + 2 * t * (p2.x - p1.x);
+            var dy = 2 * mt * (p1.y - p0.y) + 2 * t * (p2.y - p1.y);
+            var dz = 2 * mt * (p1.z - p0.z) + 2 * t * (p2.z - p1.z);
+
+            var nextP = project3D(vx + dx * 0.05, vy + dy * 0.05, vz + dz * 0.05);
+            var sdx = nextP.x - proj.x;
+            var sdy = nextP.y - proj.y;
+            var slen = Math.hypot(sdx, sdy) || 1;
+            var nx = -sdy / slen;
+            var ny = sdx / slen;
+
+            var radius = radiusFn(t);
+            var order = orderBase + t * orderSpan;
+            var baseDepth = proj.z + zBias;
+            var stg = stageFn ? stageFn(t) : 0;
+
+            if (radius <= 0.65) {
+              if (prev !== null) {
+                var sx = Math.round(prev.x);
+                var sy = Math.round(prev.y);
+                var ex = Math.round(proj.x);
+                var ey = Math.round(proj.y);
+                var ddx = Math.abs(ex - sx);
+                var ddy = Math.abs(ey - sy);
+                var stepX = sx < ex ? 1 : -1;
+                var stepY = sy < ey ? 1 : -1;
+                var err = ddx - ddy;
+                while (true) {
+                  put(sx, sy, shadeFn(t, 0, sx, sy, proj.z, nx, ny), order, baseDepth, stg);
+                  if (sx === ex && sy === ey) break;
+                  var e2 = 2 * err;
+                  if (e2 > -ddy) { err -= ddy; sx += stepX; }
+                  if (e2 < ddx) { err += ddx; sy += stepY; }
+                }
+              } else {
+                var px0 = Math.round(proj.x);
+                var py0 = Math.round(proj.y);
+                put(px0, py0, shadeFn(t, 0, px0, py0, proj.z, nx, ny), order, baseDepth, stg);
+              }
+            } else {
+              var rCeil = Math.ceil(radius);
+              for (var off = -rCeil; off <= rCeil; off += 0.45) {
+                if (Math.abs(off) <= radius) {
+                  var ox = proj.x + nx * off;
+                  var oy = proj.y + ny * off;
+                  var ix = Math.round(ox);
+                  var iy = Math.round(oy);
+                  var cross = off / radius;
+                  var ridgeZ = (1 - Math.abs(cross)) * 2.4;
+                  put(ix, iy, shadeFn(t, cross, ix, iy, proj.z, nx, ny), order, baseDepth + ridgeZ, stg);
+                }
+              }
+            }
+            prev = proj;
+          }
+        }
+
+        return {
+          put: put,
+          createProjector: createProjector,
+          drawCurve3D: drawCurve3D,
+          toArray: function () { return Array.from(pixels.values()); }
+        };
+      }
+
+      function addLilyHead3D(buf, project3D, pal, scale3D, stageBase, stageSpan) {
+        var petalTotal = randInt(6, 8);
+        var petals = [];
+        for (var p = 0; p < petalTotal; p++) {
+          var az = (p / petalTotal) * Math.PI * 2 + rand(-0.18, 0.18);
+          var len = rand(22, 31);
+          var spread = rand(0.72, 1.05);
+          var droop = rand(6, 13);
+          var cosA = Math.cos(az);
+          var sinA = Math.sin(az);
+          petals.push({
+            p0: { x: cosA * 1.5, y: 0, z: sinA * 1.5 },
+            p1: { x: cosA * len * 0.62, y: -len * 0.56 * spread, z: sinA * len * 0.62 },
+            p2: { x: cosA * len * 1.04, y: -len * 0.14 + droop, z: sinA * len * 1.04 },
+            seed: rand(0, 6.28),
+            freckleSeed: rand(10, 99),
+            idx: p
+          });
+        }
+
+        petals.forEach(function (pt) {
+          buf.drawCurve3D(
+            project3D,
+            pt.p0,
+            pt.p1,
+            pt.p2,
+            Math.round(48 * scale3D),
+            function (t) {
+              var ruffle = Math.sin(t * 18 + pt.seed) * 0.55;
+              var silhouette = Math.sin(Math.pow(t, 0.72) * Math.PI);
+              return Math.max(0.55, (silhouette * 3.1 + ruffle * (t > 0.15 && t < 0.88 ? 1 : 0)) * scale3D);
+            },
+            function (t, cross, ix, iy, pz, nx, ny) {
+              var baseColor;
+              if (t < 0.34) {
+                baseColor = ditherMix(pal.throat, pal.mid, t / 0.34, ix, iy);
+              } else if (t < 0.72) {
+                baseColor = ditherMix(pal.mid, pal.tip, (t - 0.34) / 0.38, ix, iy);
+              } else {
+                baseColor = ditherMix(pal.tip, pal.tipGlow, (t - 0.72) / 0.28, ix, iy);
+              }
+              var ridge = 1 - Math.abs(cross);
+              var dirLight = (nx * -0.55 + ny * -0.75) * cross;
+              var depthFactor = Math.max(0.56, Math.min(1.16, 0.88 + pz * 0.012));
+              if (ridge > 0.72 && t > 0.08 && t < 0.85) {
+                baseColor = ditherMix(baseColor, pal.tipGlow, 0.45, ix, iy);
+              } else if (Math.abs(cross) > 0.72 || dirLight < -0.25) {
+                var edgeDark = t < 0.3 ? pal.throatDeep : pal.midDark;
+                baseColor = ditherMix(baseColor, edgeDark, 0.52, ix, iy);
+              }
+              if (t > 0.14 && t < 0.55 && Math.abs(cross) < 0.65) {
+                var hash = Math.sin(ix * 12.9898 + iy * 78.233 + pt.freckleSeed) * 43758.5453;
+                if (hash - Math.floor(hash) > 0.915) {
+                  baseColor = pal.freckle;
+                }
+              }
+              return shadeRgb(baseColor, depthFactor);
+            },
+            0.14 + (pt.idx % 3) * 0.04,
+            0.52,
+            0,
+            function (t) { return stageBase + t * stageSpan * 0.65; }
+          );
+        });
+
+        var stamenCount = randInt(8, 10);
+        for (var s = 0; s < stamenCount; s++) {
+          var sAz = (s / stamenCount) * Math.PI * 2 + rand(-0.16, 0.16);
+          var sLen = rand(31, 44);
+          var sRise = rand(18, 28);
+          var cA = Math.cos(sAz);
+          var sA = Math.sin(sAz);
+          var sp0 = { x: 0, y: 0, z: 0 };
+          var sp1 = { x: cA * sLen * 0.55, y: -sRise * 0.45, z: sA * sLen * 0.55 };
+          var sp2 = { x: cA * sLen, y: -sRise, z: sA * sLen };
+
+          buf.drawCurve3D(
+            project3D,
+            sp0,
+            sp1,
+            sp2,
+            Math.round(48 * scale3D),
+            function () { return 0.5; },
+            function (t, cross, ix, iy, pz) {
+              var col = ditherMix(pal.throat, pal.stamen, Math.min(1, t * 1.15), ix, iy);
+              if (t > 0.76) col = ditherMix(col, pal.antherDark, (t - 0.76) / 0.24, ix, iy);
+              var depthFactor = Math.max(0.62, Math.min(1.15, 0.9 + pz * 0.01));
+              return shadeRgb(col, depthFactor);
+            },
+            0.42 + (s % 4) * 0.03,
+            0.44,
+            4,
+            function (t) { return stageBase + stageSpan * (0.45 + t * 0.55); }
+          );
+
+          var tipP = project3D(sp2.x, sp2.y, sp2.z);
+          var ax = Math.round(tipP.x);
+          var ay = Math.round(tipP.y);
+          var azDepth = tipP.z + 10;
+          var stgTip = stageBase + stageSpan;
+          buf.put(ax, ay, pal.antherDark, 0.88, azDepth, stgTip);
+          buf.put(ax + (cA >= 0 ? 1 : -1), ay, pal.antherBright, 0.9, azDepth + 1, stgTip);
+          buf.put(ax, ay - 1, pal.antherBright, 0.92, azDepth + 2, stgTip);
+          buf.put(ax + (cA >= 0 ? 1 : -1), ay - 1, pal.tipGlow, 0.94, azDepth + 2, stgTip);
+        }
+
+        var centerPts = [
+          [0, 0, 0, pal.throatDeep, 4],
+          [-1, 0, 1, pal.throat, 6],
+          [1, 0, 1, pal.throat, 6],
+          [0, -1, 1, pal.tipGlow, 8],
+          [0, -2, 2, pal.antherBright, 9]
+        ];
+        centerPts.forEach(function (cp) {
+          var p3 = project3D(cp[0], cp[1], cp[2]);
+          buf.put(p3.x, p3.y, cp[3], 0.14, p3.z + cp[4], stageBase + 0.05);
+        });
+      }
+
+      var treeCanvas = document.getElementById("lily-tree");
+      var treeCtx = treeCanvas ? treeCanvas.getContext("2d") : null;
+      var treeW = 120;
+      var treeH = 176;
+      var treePixels = [];
+      var treePal = randomPalette();
+      var treeAnimStage = 0;
+      var treeTargetStage = 0;
+      var treeLastTime = 0;
+      var treeVanished = false;
+      var treeVanishing = false;
+      var treeSparkles = [];
+
+      function buildTreePixels() {
+        var buf = makePixelBuffer(treeW, treeH);
+
+        for (var gx = -11; gx <= 11; gx++) {
+          var mh = Math.round((1 - (gx * gx) / 130) * 3.5);
+          for (var gy = 0; gy <= mh; gy++) {
+            var groundCol = gy === mh ? treePal.stemLight : (gx > 2 ? treePal.stemDark : treePal.stemMid);
+            buf.put(60 + gx, 175 - gy, groundCol, 0, -20 + gy, 0.35 + Math.abs(gx) * 0.03);
+          }
+        }
+
+        for (var stone = -1; stone <= 1; stone++) {
+          var sx = 60 + stone * 18;
+          var sy = 172 - Math.abs(stone);
+          buf.put(sx, sy, treePal.stemLight, 1, -10, 0.45);
+          buf.put(sx + 1, sy, treePal.stemMid, 1, -9, 0.45);
+          buf.put(sx, sy - 1, treePal.mid, 1, -8, 0.45);
+        }
+
+        var mossRoots = [
+          { p0: { x: 60, y: 170, z: 1 }, p1: { x: 48, y: 174, z: 2 }, p2: { x: 37, y: 169, z: 3 } },
+          { p0: { x: 61, y: 171, z: 1 }, p1: { x: 72, y: 175, z: 2 }, p2: { x: 84, y: 169, z: 3 } },
+          { p0: { x: 58, y: 169, z: 1 }, p1: { x: 58, y: 176, z: 2 }, p2: { x: 51, y: 171, z: 3 } }
+        ];
+        mossRoots.forEach(function (root) {
+          buf.drawCurve3D(
+            buf.createProjector(0, 0, 0, 0, 1),
+            root.p0,
+            root.p1,
+            root.p2,
+            30,
+            function (t) { return 1.15 - t * 0.65; },
+            function (t, cross, ix, iy) {
+              return cross > 0.25 ? treePal.stemDark : ditherMix(treePal.stemMid, treePal.stemLight, t * 0.35, ix, iy);
+            },
+            0,
+            1,
+            1,
+            function (t) { return 0.38 + t * 0.22; }
+          );
+        });
+
+        var trunkProj = buf.createProjector(0, 0, 0, 0, 1);
+        buf.drawCurve3D(
+          trunkProj,
+          { x: 60, y: 173, z: 0 },
+          { x: 52, y: 112, z: 2 },
+          { x: 60, y: 48, z: 0 },
+          110,
+          function (t) { return 2.3 - t * 1.15; },
+          function (t, cross, ix, iy) {
+            var light = cross * -0.7;
+            if (light > 0.3) return ditherMix(treePal.stemMid, treePal.stemLight, (light - 0.3) * 1.4, ix, iy);
+            if (light < -0.25) return ditherMix(treePal.stemMid, treePal.stemDark, (-light - 0.25) * 1.4, ix, iy);
+            return treePal.stemMid;
+          },
+          0,
+          1,
+          2,
+          function (t) { return 0.3 + t * 5.2; }
+        );
+
+        var barkMarks = [
+          { p0: { x: 58, y: 166, z: 3 }, p1: { x: 54, y: 145, z: 4 }, p2: { x: 55, y: 124, z: 5 }, s0: 0.7 },
+          { p0: { x: 56, y: 148, z: 4 }, p1: { x: 59, y: 126, z: 5 }, p2: { x: 57, y: 104, z: 5 }, s0: 1.15 },
+          { p0: { x: 54, y: 118, z: 5 }, p1: { x: 50, y: 96, z: 4 }, p2: { x: 54, y: 78, z: 5 }, s0: 2.05 },
+          { p0: { x: 57, y: 94, z: 4 }, p1: { x: 62, y: 76, z: 5 }, p2: { x: 60, y: 58, z: 5 }, s0: 3.1 }
+        ];
+        barkMarks.forEach(function (mark) {
+          buf.drawCurve3D(
+            trunkProj,
+            mark.p0,
+            mark.p1,
+            mark.p2,
+            24,
+            function () { return 0.38; },
+            function (t, cross, ix, iy) {
+              return (ix + iy) % 3 === 0
+                ? treePal.stemLight
+                : ditherMix(treePal.stemDark, treePal.stemMid, 0.55, ix, iy);
+            },
+            0.2,
+            0.4,
+            6,
+            function (t) { return mark.s0 + t * 1.15; }
+          );
+        });
+
+        var leaves = [
+          { p0: { x: 59, y: 169, z: 1 }, p1: { x: 50, y: 158, z: 2 }, p2: { x: 43, y: 164, z: 3 }, r: 1.6, s0: 0.55, sSpan: 0.45 },
+          { p0: { x: 61, y: 168, z: 1 }, p1: { x: 70, y: 156, z: 2 }, p2: { x: 77, y: 162, z: 3 }, r: 1.6, s0: 0.6, sSpan: 0.4 },
+          { p0: { x: 57, y: 152, z: 1 }, p1: { x: 42, y: 138, z: 3 }, p2: { x: 28, y: 147, z: 4 }, r: 2.1, s0: 1.25, sSpan: 0.75 },
+          { p0: { x: 60, y: 146, z: 1 }, p1: { x: 76, y: 132, z: 3 }, p2: { x: 92, y: 142, z: 4 }, r: 2.1, s0: 1.35, sSpan: 0.75 },
+          { p0: { x: 55, y: 130, z: 1 }, p1: { x: 38, y: 112, z: 3 }, p2: { x: 24, y: 122, z: 5 }, r: 2.0, s0: 2.15, sSpan: 0.85 },
+          { p0: { x: 57, y: 124, z: 1 }, p1: { x: 77, y: 108, z: 3 }, p2: { x: 94, y: 119, z: 5 }, r: 2.0, s0: 2.25, sSpan: 0.85 },
+          { p0: { x: 54, y: 104, z: 2 }, p1: { x: 38, y: 88, z: 4 }, p2: { x: 30, y: 98, z: 5 }, r: 1.7, s0: 3.1, sSpan: 0.85 },
+          { p0: { x: 56, y: 98, z: 2 }, p1: { x: 76, y: 82, z: 4 }, p2: { x: 88, y: 93, z: 5 }, r: 1.7, s0: 3.2, sSpan: 0.85 },
+          { p0: { x: 58, y: 142, z: 2 }, p1: { x: 32, y: 128, z: 5 }, p2: { x: 17, y: 137, z: 6 }, r: 1.8, s0: 1.55, sSpan: 0.8 },
+          { p0: { x: 61, y: 138, z: 2 }, p1: { x: 86, y: 122, z: 5 }, p2: { x: 104, y: 132, z: 6 }, r: 1.8, s0: 1.65, sSpan: 0.8 },
+          { p0: { x: 55, y: 114, z: 2 }, p1: { x: 29, y: 104, z: 5 }, p2: { x: 16, y: 112, z: 6 }, r: 1.5, s0: 2.75, sSpan: 0.7 },
+          { p0: { x: 58, y: 108, z: 2 }, p1: { x: 84, y: 96, z: 5 }, p2: { x: 101, y: 106, z: 6 }, r: 1.5, s0: 2.85, sSpan: 0.7 },
+          { p0: { x: 59, y: 86, z: 2 }, p1: { x: 45, y: 66, z: 5 }, p2: { x: 34, y: 72, z: 6 }, r: 1.35, s0: 3.75, sSpan: 0.65 },
+          { p0: { x: 60, y: 82, z: 2 }, p1: { x: 75, y: 62, z: 5 }, p2: { x: 91, y: 70, z: 6 }, r: 1.35, s0: 3.85, sSpan: 0.65 }
+        ];
+
+        leaves.forEach(function (lf) {
+          buf.drawCurve3D(
+            trunkProj,
+            lf.p0,
+            lf.p1,
+            lf.p2,
+            40,
+            function (t) { return Math.max(0.5, Math.sin(Math.pow(t, 0.7) * Math.PI) * lf.r); },
+            function (t, cross, ix, iy) {
+              var ridge = 1 - Math.abs(cross);
+              if (ridge > 0.6) return ditherMix(treePal.stemMid, treePal.stemLight, 0.6, ix, iy);
+              if (Math.abs(cross) > 0.7) return treePal.stemDark;
+              return ditherMix(treePal.stemMid, treePal.stemLight, t * 0.35, ix, iy);
+            },
+            0,
+            1,
+            3,
+            function (t) { return lf.s0 + t * lf.sSpan; }
+          );
+        });
+
+        var branches = [
+          { p0: { x: 55, y: 98, z: 1 }, p1: { x: 40, y: 85, z: 2 }, p2: { x: 30, y: 74, z: 2 }, s0: 3.55, sSpan: 1.1 },
+          { p0: { x: 57, y: 90, z: 1 }, p1: { x: 74, y: 78, z: 2 }, p2: { x: 88, y: 66, z: 2 }, s0: 3.7, sSpan: 1.1 },
+          { p0: { x: 58, y: 122, z: 1 }, p1: { x: 40, y: 112, z: 2 }, p2: { x: 25, y: 104, z: 3 }, s0: 2.45, sSpan: 1.05 },
+          { p0: { x: 60, y: 118, z: 1 }, p1: { x: 82, y: 106, z: 2 }, p2: { x: 100, y: 96, z: 3 }, s0: 2.55, sSpan: 1.05 }
+        ];
+
+        branches.forEach(function (br) {
+          buf.drawCurve3D(
+            trunkProj,
+            br.p0,
+            br.p1,
+            br.p2,
+            42,
+            function (t) { return 1.15 - t * 0.4; },
+            function (t, cross, ix, iy) {
+              return cross < 0 ? treePal.stemLight : (cross > 0.4 ? treePal.stemDark : treePal.stemMid);
+            },
+            0,
+            1,
+            2,
+            function (t) { return br.s0 + t * br.sSpan; }
+          );
+        });
+
+        var buds = [
+          { x: 60, y: 48, r: 3.5, s: 4.9 },
+          { x: 30, y: 74, r: 2.6, s: 4.8 },
+          { x: 88, y: 66, r: 2.6, s: 4.9 },
+          { x: 25, y: 104, r: 2.2, s: 4.55 },
+          { x: 100, y: 96, r: 2.2, s: 4.65 },
+          { x: 34, y: 72, r: 2.1, s: 4.75 }
+        ];
+        buds.forEach(function (bd) {
+          for (var bx = -4; bx <= 4; bx++) {
+            for (var by = -6; by <= 2; by++) {
+              var dist = Math.hypot(bx * 1.25, by * 0.8);
+              if (dist <= bd.r) {
+                var tipRatio = Math.max(0, (-by + 2) / 8);
+                var col = tipRatio > 0.55
+                  ? ditherMix(treePal.stemLight, treePal.mid, (tipRatio - 0.55) / 0.45, bd.x + bx, bd.y + by)
+                  : ditherMix(treePal.stemDark, treePal.stemLight, tipRatio / 0.55, bd.x + bx, bd.y + by);
+                buf.put(bd.x + bx, bd.y + by, col, 0, 5 - dist, bd.s + tipRatio * 0.8);
+              }
+            }
+          }
+        });
+
+        var crownProj = buf.createProjector(60, 48, -0.15, 0.45, 0.78);
+        addLilyHead3D(buf, crownProj, treePal, 0.78, 6.08, 0.9);
+
+        var leftPal = randomPalette();
+        var leftProj = buf.createProjector(30, 74, -0.32, 0.48, 0.54);
+        addLilyHead3D(buf, leftProj, leftPal, 0.54, 6.18, 0.8);
+
+        var rightPal = randomPalette();
+        var rightProj = buf.createProjector(88, 66, 0.3, 0.46, 0.54);
+        addLilyHead3D(buf, rightProj, rightPal, 0.54, 6.22, 0.76);
+
+        var lowerLeftPal = randomPalette();
+        var lowerLeftProj = buf.createProjector(25, 104, -0.42, 0.5, 0.42);
+        addLilyHead3D(buf, lowerLeftProj, lowerLeftPal, 0.42, 6.32, 0.68);
+
+        var lowerRightPal = randomPalette();
+        var lowerRightProj = buf.createProjector(100, 96, 0.38, 0.5, 0.42);
+        addLilyHead3D(buf, lowerRightProj, lowerRightPal, 0.42, 6.36, 0.68);
+
+        var upperLeftPal = randomPalette();
+        var upperLeftProj = buf.createProjector(34, 72, -0.28, 0.48, 0.38);
+        addLilyHead3D(buf, upperLeftProj, upperLeftPal, 0.38, 6.42, 0.58);
+
+        treePixels = buf.toArray();
+      }
+
+      if (treeCanvas && treeCtx) {
+        treeCanvas.width = treeW;
+        treeCanvas.height = treeH;
+        treeCtx.imageSmoothingEnabled = false;
+        buildTreePixels();
+      }
+
+      function spawnTreeSparkles(count, originBurst) {
+        if (!treePixels.length) return;
+        var sampleStep = Math.max(1, Math.floor(treePixels.length / count));
+        for (var i = 0; i < treePixels.length && treeSparkles.length < 180; i += sampleStep) {
+          var p = treePixels[i];
+          if (p.stage > treeAnimStage) continue;
+          var ang = rand(0, Math.PI * 2);
+          var spd = originBurst ? rand(14, 52) : rand(4, 16);
+          var brightColors = [
+            [255, 255, 255],
+            [254, 240, 138],
+            treePal.tipGlow,
+            treePal.antherBright,
+            treePal.mid
+          ];
+          treeSparkles.push({
+            x: p.x,
+            y: p.y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - (originBurst ? rand(12, 34) : rand(10, 24)),
+            life: 0,
+            maxLife: originBurst ? rand(0.65, 1.25) : rand(0.55, 0.95),
+            color: brightColors[randInt(0, brightColors.length - 1)],
+            star: Math.random() < (originBurst ? 0.55 : 0.3),
+            phase: rand(0, 6.28)
+          });
+        }
+      }
+
+      var treeLoopActive = false;
+
+      function renderTree(now) {
+        if (!treeCtx || !treeCanvas) {
+          treeLoopActive = false;
+          return;
+        }
+
+        if (!treeLastTime) treeLastTime = now;
+        var dt = Math.min(0.05, (now - treeLastTime) / 1000);
+        treeLastTime = now;
+
+        if (!treeVanishing && treeAnimStage < treeTargetStage) {
+          var rate = treeTargetStage >= 7 ? 1.55 : 2.35;
+          treeAnimStage = Math.min(treeTargetStage, treeAnimStage + dt * rate);
+        }
+
+        treeCtx.clearRect(0, 0, treeW, treeH);
+
+        if (!treeVanished) {
+          var treeOpacity = 1;
+          if (treeVanishing) {
+            treeAnimStage = Math.max(0, treeAnimStage - dt * 16);
+            treeOpacity = Math.max(0, treeAnimStage / 7);
+            if (treeAnimStage <= 0.05) {
+              treeVanished = true;
+              treeVanishing = false;
+            }
+          }
+
+          if (treeOpacity > 0 && !treeVanished) {
+            for (var i = 0; i < treePixels.length; i++) {
+              var px = treePixels[i];
+              if (px.stage <= treeAnimStage) {
+                if (treeVanishing && Math.random() < 0.35) continue;
+                treeCtx.fillStyle = px.color;
+                treeCtx.fillRect(px.x, px.y, 1, 1);
+              }
+            }
+          }
+        }
+
+        for (var s = treeSparkles.length - 1; s >= 0; s--) {
+          var sp = treeSparkles[s];
+          sp.life += dt;
+          if (sp.life >= sp.maxLife) {
+            treeSparkles.splice(s, 1);
+            continue;
+          }
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          sp.vx *= 0.96;
+          sp.vy -= 10 * dt;
+
+          var prog = sp.life / sp.maxLife;
+          var twinkle = 0.55 + 0.45 * Math.sin(sp.life * 22 + sp.phase);
+          var alpha = (1 - prog) * twinkle;
+          var sx = Math.round(sp.x);
+          var sy = Math.round(sp.y);
+
+          treeCtx.fillStyle = "rgba(" + sp.color[0] + "," + sp.color[1] + "," + sp.color[2] + "," + alpha.toFixed(3) + ")";
+          treeCtx.fillRect(sx, sy, 1, 1);
+
+          if (sp.star && twinkle > 0.55 && prog < 0.78) {
+            treeCtx.fillRect(sx - 1, sy, 1, 1);
+            treeCtx.fillRect(sx + 1, sy, 1, 1);
+            treeCtx.fillRect(sx, sy - 1, 1, 1);
+            treeCtx.fillRect(sx, sy + 1, 1, 1);
+          }
+        }
+
+        var needsMore = (!treeVanished && treeAnimStage < treeTargetStage) || treeVanishing || treeSparkles.length > 0;
+        if (needsMore) {
+          requestAnimationFrame(renderTree);
+        } else {
+          treeLoopActive = false;
+        }
+      }
+
+      function ensureTreeLoop() {
+        if (!treeLoopActive) {
+          treeLoopActive = true;
+          treeLastTime = 0;
+          requestAnimationFrame(renderTree);
+        }
+      }
+
+      function createSpiderLily(clientX, clientY) {
+        var grid = 108;
+        var scale = window.innerWidth <= 600 ? 2 : (Math.random() < 0.55 ? 2 : 3);
+        var displaySize = grid * scale;
+
+        var canvas = document.createElement("canvas");
+        canvas.width = grid;
+        canvas.height = grid;
+        canvas.className = "lily-canvas";
+        canvas.style.width = displaySize + "px";
+        canvas.style.height = displaySize + "px";
+        canvas.style.left = Math.round(clientX - displaySize * 0.5) + "px";
+        canvas.style.top = Math.round(clientY - displaySize * 0.5) + "px";
+
+        var ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        ctx.imageSmoothingEnabled = false;
+
+        var pal = randomPalette();
+        var cx = 54;
+        var cy = 54;
+        var yaw = rand(-0.35, 0.35);
+        var pitch = rand(0.32, 0.62);
+        var flip = Math.random() < 0.5 ? 1 : -1;
+        var buf = makePixelBuffer(grid, grid);
+        var project3D = buf.createProjector(cx, cy, yaw, pitch, 1);
+
+        var stemBend = flip * rand(4, 10);
+        buf.drawCurve3D(
+          project3D,
+          { x: 0, y: 3, z: -1 },
+          { x: stemBend * 0.45, y: 24, z: -2 },
+          { x: stemBend, y: 48, z: -4 },
+          52,
+          function (t) { return t < 0.85 ? 1.55 : 1.05; },
+          function (t, cross, ix, iy) {
+            var light = cross * -0.7;
+            if (light > 0.35) return ditherMix(pal.stemMid, pal.stemLight, (light - 0.35) * 1.5, ix, iy);
+            if (light < -0.25) return ditherMix(pal.stemMid, pal.stemDark, (-light - 0.25) * 1.5, ix, iy);
+            return pal.stemMid;
+          },
+          0.0,
+          0.16,
+          -30
+        );
+
+        for (var cxo = -2; cxo <= 2; cxo++) {
+          for (var cyo = 0; cyo <= 3; cyo++) {
+            if (Math.abs(cxo) + cyo <= 3) {
+              var cp = project3D(cxo, cyo + 1, 0);
+              buf.put(cp.x, cp.y, cxo < 0 ? pal.stemLight : (cxo > 0 ? pal.stemDark : pal.stemMid), 0.14, -12 + (2 - Math.abs(cxo)), 0);
+            }
+          }
+        }
+
+        addLilyHead3D(buf, project3D, pal, 1, 0, 1);
+
+        var sporeCount = randInt(7, 12);
+        for (var m = 0; m < sporeCount; m++) {
+          var ma = rand(0, Math.PI * 2);
+          var md = rand(24, 46);
+          var mp = project3D(Math.cos(ma) * md, -rand(10, 34), Math.sin(ma) * md);
+          buf.put(
+            mp.x,
+            mp.y,
+            m % 2 === 0 ? pal.antherBright : pal.tipGlow,
+            rand(0.84, 1.0),
+            mp.z + 14,
+            0
+          );
+        }
+
+        var animModes = ["bloom", "rain", "spiral", "scanline", "scatter", "pop"];
+        var animType = animModes[randInt(0, animModes.length - 1)];
+        var spiralDir = Math.random() < 0.5 ? 1 : -1;
+
+        var pixelList = buf.toArray().map(function (px) {
+          px.rand = Math.random();
+          px.angle = Math.atan2(px.y - cy, px.x - cx);
+          px.dist = Math.hypot(px.x - cx, px.y - cy);
+          return px;
+        });
+        document.body.appendChild(canvas);
+
+        var start = performance.now();
+        var bloomDuration = 480;
+        var holdDuration = 2300;
+        var fadeDuration = 950;
+        var totalDuration = bloomDuration + holdDuration + fadeDuration;
+
+        var lilyNode = {
+          x: clientX,
+          y: clientY,
+          start: start,
+          total: totalDuration,
+          alpha: 1,
+          curY: clientY
+        };
+        activeLilies.push(lilyNode);
+        ensureLineLoop();
+
+        function frame(now) {
+          var elapsed = now - start;
+          var p = Math.min(1, elapsed / bloomDuration);
+
+          ctx.clearRect(0, 0, grid, grid);
+          for (var i = 0; i < pixelList.length; i++) {
+            var px = pixelList[i];
+            if (p >= 1) {
+              ctx.fillStyle = px.color;
+              ctx.fillRect(px.x, px.y, 1, 1);
+              continue;
+            }
+
+            if (animType === "bloom") {
+              if (px.order <= p) {
+                ctx.fillStyle = px.color;
+                ctx.fillRect(px.x, px.y, 1, 1);
+              }
+            } else if (animType === "rain") {
+              var rt = Math.max(0, Math.min(1, (p - px.rand * 0.45) / 0.55));
+              if (rt > 0) {
+                var re = 1 - Math.pow(1 - rt, 3);
+                var ry = Math.round(px.y - (1 - re) * 24);
+                if (ry >= 0 && ry < grid) {
+                  ctx.fillStyle = px.color;
+                  ctx.fillRect(px.x, ry, 1, 1);
+                }
+              }
+            } else if (animType === "spiral") {
+              var st = Math.max(0, Math.min(1, (p - (px.dist / 62) * 0.35) / 0.65));
+              if (st > 0) {
+                var se = 1 - Math.pow(1 - st, 3);
+                var sa = px.angle + (1 - se) * 2.5 * spiralDir;
+                var sr = px.dist * (0.3 + 0.7 * se);
+                var sx = Math.round(cx + Math.cos(sa) * sr);
+                var sy = Math.round(cy + Math.sin(sa) * sr);
+                if (sx >= 0 && sx < grid && sy >= 0 && sy < grid) {
+                  ctx.fillStyle = px.color;
+                  ctx.fillRect(sx, sy, 1, 1);
+                }
+              }
+            } else if (animType === "scanline") {
+              var rowNorm = (grid - px.y) / grid + (px.x & 1) * 0.07;
+              if (rowNorm <= p * 1.12) {
+                ctx.fillStyle = px.color;
+                ctx.fillRect(px.x, px.y, 1, 1);
+              }
+            } else if (animType === "scatter") {
+              var dt = Math.max(0, Math.min(1, (p - px.rand * 0.48) / 0.52));
+              if (dt > 0) {
+                var de = 1 - Math.pow(1 - dt, 2);
+                var spreadR = (1 - de) * 15;
+                var dx = Math.round(px.x + Math.cos(px.angle * 3 + px.rand * 6.28) * spreadR);
+                var dy = Math.round(px.y + Math.sin(px.angle * 3 + px.rand * 6.28) * spreadR);
+                if (dx >= 0 && dx < grid && dy >= 0 && dy < grid) {
+                  ctx.fillStyle = px.color;
+                  ctx.fillRect(dx, dy, 1, 1);
+                }
+              }
+            } else {
+              if (px.order * 0.45 <= p) {
+                var c1 = 1.70158;
+                var c3 = c1 + 1;
+                var pe = 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2);
+                var popX = Math.round(cx + (px.x - cx) * pe);
+                var popY = Math.round(cy + (px.y - cy) * pe);
+                if (popX >= 0 && popX < grid && popY >= 0 && popY < grid) {
+                  ctx.fillStyle = px.color;
+                  ctx.fillRect(popX, popY, 1, 1);
+                }
+              }
+            }
+          }
+
+          var floatY = -Math.min(12, (elapsed / totalDuration) * 12);
+          lilyNode.curY = lilyNode.y + floatY;
+          canvas.style.transform = "translate3d(0," + floatY.toFixed(2) + "px,0)";
+
+          if (elapsed > bloomDuration + holdDuration) {
+            var fadeProgress = Math.min(1, (elapsed - bloomDuration - holdDuration) / fadeDuration);
+            lilyNode.alpha = 1 - fadeProgress;
+            canvas.style.opacity = String(lilyNode.alpha);
+          }
+
+          if (elapsed < totalDuration) {
+            requestAnimationFrame(frame);
+          } else {
+            lilyNode.alpha = 0;
+            canvas.remove();
+          }
+        }
+
+        requestAnimationFrame(frame);
+      }
+
+      var lineCanvas = document.getElementById("lily-lines");
+      var lineCtx = lineCanvas ? lineCanvas.getContext("2d") : null;
+      var linePixel = 2;
+      var activeLilies = [];
+      var lineLoopRunning = false;
+
+      function resizeLineCanvas() {
+        if (!lineCanvas || !lineCtx) return;
+        lineCanvas.width = Math.ceil(window.innerWidth / linePixel);
+        lineCanvas.height = Math.ceil(window.innerHeight / linePixel);
+        lineCtx.imageSmoothingEnabled = false;
+      }
+
+      resizeLineCanvas();
+      window.addEventListener("resize", resizeLineCanvas);
+
+      function drawPixelLine(x0, y0, x1, y1, progress, alpha) {
+        if (!lineCtx || alpha <= 0 || progress <= 0) return;
+        var sx = Math.round(x0 / linePixel);
+        var sy = Math.round(y0 / linePixel);
+        var ex = Math.round(x1 / linePixel);
+        var ey = Math.round(y1 / linePixel);
+
+        var dx = Math.abs(ex - sx);
+        var dy = Math.abs(ey - sy);
+        var stepX = sx < ex ? 1 : -1;
+        var stepY = sy < ey ? 1 : -1;
+        var err = dx - dy;
+
+        var totalSteps = Math.max(dx, dy);
+        var maxSteps = Math.round(totalSteps * Math.min(1, progress));
+        var count = 0;
+
+        lineCtx.fillStyle = "rgba(255,255,255," + (alpha * 0.85).toFixed(3) + ")";
+        while (true) {
+          lineCtx.fillRect(sx, sy, 1, 1);
+          if ((sx === ex && sy === ey) || count >= maxSteps) break;
+          var e2 = 2 * err;
+          if (e2 > -dy) { err -= dy; sx += stepX; }
+          if (e2 < dx) { err += dx; sy += stepY; }
+          count++;
+        }
+      }
+
+      function drawPixelNode(x, y, alpha) {
+        if (!lineCtx || alpha <= 0) return;
+        var gx = Math.round(x / linePixel) - 1;
+        var gy = Math.round(y / linePixel) - 1;
+        lineCtx.fillStyle = "rgba(255,255,255," + alpha.toFixed(3) + ")";
+        lineCtx.fillRect(gx, gy, 3, 3);
+      }
+
+      function renderLines(now) {
+        if (!lineCtx || !lineCanvas) {
+          lineLoopRunning = false;
+          return;
+        }
+
+        activeLilies = activeLilies.filter(function (l) {
+          return now - l.start < l.total && l.alpha > 0;
+        });
+
+        lineCtx.clearRect(0, 0, lineCanvas.width, lineCanvas.height);
+
+        if (activeLilies.length >= 2) {
+          for (var i = 1; i < activeLilies.length; i++) {
+            var a = activeLilies[i - 1];
+            var b = activeLilies[i];
+            var linkProgress = Math.min(1, (now - b.start) / 280);
+            var linkAlpha = Math.min(a.alpha, b.alpha);
+            drawPixelLine(a.x, a.curY, b.x, b.curY, linkProgress, linkAlpha);
+          }
+
+          for (var j = 0; j < activeLilies.length; j++) {
+            var n = activeLilies[j];
+            drawPixelNode(n.x, n.curY, n.alpha);
+          }
+        }
+
+        if (activeLilies.length > 0) {
+          requestAnimationFrame(renderLines);
+        } else {
+          lineLoopRunning = false;
+        }
+      }
+
+      function ensureLineLoop() {
+        if (!lineLoopRunning) {
+          lineLoopRunning = true;
+          requestAnimationFrame(renderLines);
+        }
+      }
+
+      var clickCount = 0;
+
+      document.addEventListener("pointerdown", function (e) {
+        if (e.button && e.button !== 0) return;
+        if (e.target && e.target.closest && e.target.closest(".socials")) return;
+
+        clickCount += 1;
+
+        if (clickCount <= 7) {
+          treeTargetStage = clickCount;
+          if (clickCount === 7) {
+            spawnTreeSparkles(22, false);
+          }
+          ensureTreeLoop();
+        } else if (clickCount < 10) {
+          spawnTreeSparkles(18, false);
+          ensureTreeLoop();
+        } else if (clickCount === 10) {
+          treeTargetStage = 0;
+          treeVanishing = true;
+          spawnTreeSparkles(96, true);
+          ensureTreeLoop();
+        } else {
+          createSpiderLily(e.clientX, e.clientY);
+        }
+      });
+
+    })();
+  </script>
+</body>
+</html>
